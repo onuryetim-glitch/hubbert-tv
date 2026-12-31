@@ -7653,6 +7653,7 @@ html.pz .itm-t-acgroup .itm-date{color:#054e5a}
     out.doctor=pick('doctor','doctor',function(d){return !!(d.enabled&&(d.staff||[]).length);})||own.doctor||{};
     out.holidays=pick('holidays','holidays',function(h){return !!(h.enabled&&h.country);})||own.holidays||{};
     out.linkedin=pick('linkedin','linkedin',on)||own.linkedin||{};   /* 09.11.2026: LinkedIn duyuruları (en yakın kanalın açık bölümü) */
+    out.yeniYil=pick('yeniYil','yeniyil',function(y){return y.enabled===true;})||null;   /* 31.12.2026: yeni yıl özelliği BA ekranlarında da (kanalın açık ayarı) */
     var G0=list[0]&&!list[0].unit?list[0]:null,ITN=G0&&G0.itnews;
     if(ITN&&typeof ITN==='object'){
       var itOn=false,itScr=[];
