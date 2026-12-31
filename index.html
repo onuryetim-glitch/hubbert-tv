@@ -3274,7 +3274,7 @@ html.pz .itm-t-acgroup .itm-date{color:#054e5a}
     return v;}
   /* 30.12.2026: geçici GitHub Pages (statik) modu — sunucu yok; içerik sunucunun gönderdiği JSON dosyalarından okunur.
      github.io adresinde ya da ?statik=1 ile açılır. Eşleştirme, ekran durumu, acil yayın, odalar bu modda çalışmaz. */
-  var STATIK=/\.github\.io$/i.test(location.hostname||'')||/[?&]statik=1(&|$)/.test(location.search||'');var NEXA_GH=null;
+  var STATIK=true;var NEXA_GH={"repo": "onuryetim-glitch/hubbert-tv", "dal": "main", "on": ""};
   /* 31.12.2026: GitHub (statik) sayfasında ekran kimliği / eşleştirme yok: "Yayınlanacak ekranlar" seçimi yok sayılır (içerik kanalın
      bütün GitHub ekranlarında görünür). Adrese &ekran=<ekran kimliği> eklenirse seçim o ekran için uygulanır. Gösterim saatleri geçerlidir. */
   var HEDEFSIZ=STATIK&&!/[?&](ekran|screen)=/.test(location.search||'');
