@@ -841,6 +841,38 @@ body.tv .controls, body.tv .hint{display:none}
 .scene.has-tiles .sdesc img.rm-s,.scene.has-tiles .sdesc video.rm-s{max-height:calc(9*var(--svh,1vh))}.scene.has-tiles .sdesc img.rm-m,.scene.has-tiles .sdesc video.rm-m{max-height:calc(14*var(--svh,1vh))}.scene.has-tiles .sdesc img.rm-l,.scene.has-tiles .sdesc video.rm-l{max-height:calc(19*var(--svh,1vh))}
 .scene.has-tiles .rq.rm-s{--qs:calc(7*var(--svh,1vh))}.scene.has-tiles .rq.rm-m{--qs:calc(10*var(--svh,1vh))}.scene.has-tiles .rq.rm-l{--qs:calc(13*var(--svh,1vh))}
 .sdesc img.rm-s,.sdesc video.rm-s{max-height:calc(12*var(--svh,1vh))}.sdesc img.rm-m,.sdesc video.rm-m{max-height:calc(20*var(--svh,1vh))}.sdesc img.rm-l,.sdesc video.rm-l{max-height:calc(28*var(--svh,1vh))}
+/* ===== 31.12.2026: Duyuru açıklaması — premium cam kart: dar ve dengeli satırlar, ince degrade çerçeve (turkuaz → altın),
+   üstte kısa vurgu çizgisi, yumuşak derinlik gölgesi, başlıktan sonra sakin giriş. Metin renklerini editörde seçilen renkler belirler. */
+.sdesc{max-width:min(64%,1080px);margin-block-start:calc(.6*var(--svh,1vh));padding:calc(1.35*var(--svw,1vw)) calc(2.6*var(--svw,1vw)) calc(1.25*var(--svw,1vw));
+  border:1px solid rgba(255,255,255,.08);border-radius:clamp(10px,calc(.9*var(--svw,1vw)),16px);
+  background:linear-gradient(100deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.075) 47%,rgba(255,255,255,0) 59%),
+    radial-gradient(120% 140% at 50% -25%,rgba(79,163,191,.18),rgba(79,163,191,0) 58%),linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  background-size:260% 100%,auto,auto;background-position:135% 0,0 0,0 0;background-repeat:no-repeat;
+  -webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 34px 80px -34px rgba(0,0,0,.9),0 0 46px -14px rgba(79,163,191,.28);
+  color:#f2f0ea;font-size:clamp(15px,calc(1.62*var(--svw,1vw)),31px);line-height:1.55;letter-spacing:.003em;-webkit-font-smoothing:antialiased;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.sdesc-in{text-wrap:pretty}
+.sdesc p{margin:.32em 0}
+.sdesc::before{display:none}
+.sdesc::after{inset-block-start:0;inset-block-end:auto;inset-inline:auto;left:50%;width:clamp(36px,calc(4.4*var(--svw,1vw)),88px);height:2px;
+  transform:translateX(-50%);border-radius:0 0 3px 3px;background:linear-gradient(90deg,#4fa3bf,#d8bb7d);box-shadow:0 0 16px rgba(79,163,191,.55)}
+@supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+  .sdesc{border-color:transparent}
+  .sdesc::before{display:block;content:"";position:absolute;inset:-1px;height:auto;border-radius:inherit;padding:1px;pointer-events:none;
+    background:linear-gradient(135deg,rgba(79,163,191,.8),rgba(255,255,255,.12) 32%,rgba(255,255,255,.05) 68%,rgba(216,187,125,.75));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+}
+.scene.active .sdesc.fade{animation:sdescGiris .9s cubic-bezier(.2,.7,.2,1) 1.7s both,sdescParilti 2.4s ease-in-out 2.5s both}
+@keyframes sdescParilti{from{background-position:135% 0,0 0,0 0}to{background-position:-35% 0,0 0,0 0}}
+.scene.active .sdesc::after{animation:sdescCizgi 1s cubic-bezier(.2,.7,.2,1) 2.2s both}
+@keyframes sdescGiris{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes sdescCizgi{from{width:0;opacity:0}to{opacity:1}}
+.scene.has-desc>h1,.scene.has-desc>h2{font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;text-shadow:0 2px 28px rgba(79,163,191,.22),0 1px 1px rgba(0,0,0,.25)}
+.scene.has-desc>h1{font-size:clamp(26px,calc(4.2*var(--svw,1vw)),66px)}
+.scene.tm.has-desc>h1{font-size:clamp(24px,calc(3.7*var(--svw,1vw)),58px)}
+html.hc .sdesc::before,html.hc .sdesc::after{display:none}
+@media (prefers-reduced-motion:reduce){.scene.active .sdesc.fade,.scene.active .sdesc::after{animation:none;opacity:1}}
 .nw-body img.rm-s,.nw-body video.rm-s{max-height:calc(14*var(--svh,1vh))}.nw-body img.rm-m,.nw-body video.rm-m{max-height:calc(24*var(--svh,1vh))}.nw-body img.rm-l,.nw-body video.rm-l{max-height:calc(34*var(--svh,1vh))}
 .nw-body img,.nw-body video{box-shadow:0 8px 22px rgba(5,78,90,.18)}
 .rq{display:inline-flex;flex-direction:column;align-items:center;gap:.3em;vertical-align:middle;margin:.35em .6em;padding:.45em;border-radius:.55em;background:#fff;color:#14313a;line-height:1.2;
