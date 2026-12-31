@@ -3274,7 +3274,44 @@ html.pz .itm-t-acgroup .itm-date{color:#054e5a}
     return v;}
   /* 30.12.2026: geçici GitHub Pages (statik) modu — sunucu yok; içerik sunucunun gönderdiği JSON dosyalarından okunur.
      github.io adresinde ya da ?statik=1 ile açılır. Eşleştirme, ekran durumu, acil yayın, odalar bu modda çalışmaz. */
-  var STATIK=/\.github\.io$/i.test(location.hostname||'')||/[?&]statik=1(&|$)/.test(location.search||'');
+  var STATIK=true;var NEXA_GH={"repo": "onuryetim-glitch/hubbert-tv", "dal": "main", "on": ""};
+  /* 31.12.2026: GitHub'a giden kopyada sunucu üstteki satırı "var STATIK=true;var NEXA_GH={repo,dal,on}" yapar. TV içerik dosyalarını
+     hem GitHub Pages'ten hem depodan (raw.githubusercontent.com; GitHub önbelleği yüzünden en çok ~5 dk gecikmeli) okur ve sürümü
+     yeni olanı gösterir: GitHub Pages yayını gecikse ya da takılsa da ekran güncellenir. Depoya en çok 2 dk'da bir bakılır. */
+  var RAWD={},RAW_ARALIK=Math.max(5,+((/[?&]rawsn=(\d+)/.exec(location.search||'')||[])[1])||120)*1000;
+  function rawAdres(p){var b=NEXA_GH.raw||('https://raw.githubusercontent.com/'+NEXA_GH.repo+'/'+encodeURIComponent(NEXA_GH.dal||'main')+'/');return b+(NEXA_GH.on||'')+p;}
+  function statikYanit(t,kaynak){return new Response(t,{status:200,headers:{'Content-Type':'application/json','X-Nexa-Kaynak':kaynak}});}
+  /* depodaki içerik, GitHub Pages'te henüz olmayan bir görsel / video kullanıyorsa beklenir (ekranda kırık görsel olmasın) */
+  var MEDYA_VAR={};
+  function medyaHazir(t){
+    var m=t.match(/media\/[a-f0-9]{24}\.(?:jpg|png|webp|mp4|webm)/g)||[],u={},l=[];
+    m.forEach(function(x){if(!u[x]&&!MEDYA_VAR[x]){u[x]=1;l.push(x);}});
+    if(!l.length){return Promise.resolve(true);}
+    return Promise.all(l.map(function(x){return sureli(_nfetch(x,{method:'HEAD',cache:'no-store'}).then(function(r){if(r.ok){MEDYA_VAR[x]=1;}return r.ok;}),8000,false);}))
+      .then(function(a){return a.every(Boolean);});
+  }
+  function sureli(pr,ms,yedek){return new Promise(function(ok){var b=false,z=setTimeout(function(){if(!b){b=true;ok(yedek);}},ms);
+    pr.then(function(v){if(!b){b=true;clearTimeout(z);ok(v);}},function(){if(!b){b=true;clearTimeout(z);ok(yedek);}});});}
+  function statikIcerik(sy){
+    var p=String(sy).replace(/\?.*$/,''),R=RAWD[p]||(RAWD[p]={t:0,s:''}),rw;
+    var pg=_nfetch(sy,{cache:'no-store'}).then(function(r){return r.ok?r.text().then(function(t){return {ok:true,t:t};}):{ok:false,st:r.status};},function(e){return {ok:false,e:e};});
+    if(Date.now()-R.t>=RAW_ARALIK){R.t=Date.now();
+      rw=sureli(_nfetch(rawAdres(p),{cache:'no-store',credentials:'omit'}).then(function(r){return r.ok?r.text():'';}).then(function(t){if(t){R.s=t;}return R.s;}),8000,R.s);}
+    else{rw=Promise.resolve(R.s);}
+    return Promise.all([pg,rw]).then(function(a){
+      var P=a[0],rt=a[1]||'',pv=-1,rv=-1;
+      if(P.ok){try{pv=+(JSON.parse(P.t).version)||0;}catch(e){P.ok=false;}}
+      if(rt){try{rv=+(JSON.parse(rt).version)||0;}catch(e){rt='';}}
+      if(rt&&!P.ok){return statikYanit(rt,'depo');}   /* GitHub Pages'te hiç yok (ör. yeni kanal): depodaki */
+      if(rt&&rv>pv){return medyaHazir(rt).then(function(ok){   /* depo daha yeni */
+        if(ok){R.iyi={v:rv,t:rt};return statikYanit(rt,'depo');}
+        if(R.iyi&&R.iyi.v>pv){return statikYanit(R.iyi.t,'depo');}   /* görseli hazır olan son depo sürümü (ekran geriye dönmez) */
+        return statikYanit(P.t,'pages');});}
+      if(P.ok){return statikYanit(P.t,'pages');}
+      if(P.e){throw P.e;}
+      return new Response('{}',{status:P.st||404,headers:{'Content-Type':'application/json'}});
+    });
+  }
   function statikYol(u,o){
     var m=String(u).replace(/^\.?\//,''),q='',i=m.indexOf('?');if(i>=0){q=m.slice(i+1);m=m.slice(0,i);}
     if(m.slice(0,4)!=='api/'){return u;}
@@ -3289,6 +3326,7 @@ html.pz .itm-t-acgroup .itm-date{color:#054e5a}
     if(STATIK&&typeof u==='string'&&!/^[a-z][a-z0-9+.-]*:/i.test(u)&&u.slice(0,2)!=='//'){var sy=statikYol(u,o);
       if(sy===null){return Promise.resolve(new Response(null,{status:204}));}
       if(sy===false){return Promise.resolve(new Response('{}',{status:404,headers:{'Content-Type':'application/json'}}));}
+      if(NEXA_GH&&NEXA_GH.repo&&/^(content\.json|ba\/[a-z0-9-]+\.json)\?/.test(sy)){return statikIcerik(sy);}
       return _nfetch(sy,{cache:'no-store'});}
     var rel=typeof u==='string'&&!/^[a-z][a-z0-9+.-]*:/i.test(u)&&u.slice(0,2)!=='//',k=rel&&DEV.sid?devKey():'',x;
     if(rel&&ASKIDA.on&&!ASKIDA.yokla){return Promise.reject(new Error('askida'));}   /* v24 A3.3: duraklatmada sunucuya yalnız 5 dk'lık yoklama gider */
@@ -8872,7 +8910,8 @@ html.pz .itm-t-acgroup .itm-date{color:#054e5a}
     if(isPreview||location.protocol==='file:'){return;}
     getSystem();
     getMerged().catch(function(){return null;}).then(function(c){
-      if(c&&content&&(String(c.version)!==String(content.version)||String(c._imz||'')!==String(content._imz||''))){pending=c;}
+      if(c&&content&&(String(c.version)!==String(content.version)||String(c._imz||'')!==String(content._imz||''))){pending=c;
+        if(scenes.length===1&&scenes[0]&&scenes[0]._key===''&&!isPreview){show(0);}}   /* 31.12.2026: boş ekran (saat) 60 sn beklemeden yeni içeriğe geçer */
     }).catch(function(){}).then(function(){
       var sec=(content&&content.settings&&+content.settings.refreshSeconds)||10;
       setTimeout(poll,Math.max(3,sec)*1000);
