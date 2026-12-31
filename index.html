@@ -7644,7 +7644,9 @@ html.pz .itm-t-acgroup .itm-date{color:#054e5a}
     out.settings.unitLabel=own.unit?String(os.unitLabel||own.unit.name||''):'';
     out.settings.unitLogo='';
     for(var j=list.length-1;j>=0;j--){var lg=list[j].unit&&(list[j].settings||{}).unitLogo;if(lg){out.settings.unitLogo=lg;break;}}
-    L.forEach(function(e){if(okCat(e,'scenes')){(e.c.scenes||[]).forEach(function(s){if(s){out.scenes.push(s);}});}});
+    var hbK=os.hubbertKapali===true;   /* 31.12.2026: Hubbert duyuruları aç / kapa (kanal ayarı): kapalı kanalın sahneleri hiçbir ekranda; ekranın kendi kanalı kapalıysa hiç Hubbert sahnesi yok */
+    L.forEach(function(e){if(!hbK&&okCat(e,'scenes')&&(e.c.settings||{}).hubbertKapali!==true){(e.c.scenes||[]).forEach(function(s){if(s){out.scenes.push(s);}});}});
+    if(hbK){out.settings.hubbertKapali=true;}else{delete out.settings.hubbertKapali;}
     var people=[],ach=[],wel=[],prm=[],anyB=false,anyA=false,anyAC=false,anyW=false,anyPR=false,bm=false,am=false;
     L.forEach(function(e){
       if(!okCat(e,'people')){return;}
@@ -8017,7 +8019,7 @@ html.pz .itm-t-acgroup .itm-date{color:#054e5a}
     var items=(I.items||[]).filter(function(x){return x&&typeof x==='object';}),only=opts&&opts.only;
     if(only&&only.kind==='itnews'){var one=items.filter(function(x){return x.id===only.id;})[0];
       return one&&String(one.title||'').trim()?[itScene(one,I,now)]:[emptyCorp(_t('IT Duyuruları'),_t('Önce bir başlık yazın.'))];}
-    var vis=items.filter(function(x){return itShown(x,I,now);}).sort(function(a,b2){var d=itRank(a,now)-itRank(b2,now);if(d){return d;}
+    var vis=items.filter(function(x){return itShown(x,I,now);});if(I.elleSira!==true)vis.sort(function(a,b2){var d=itRank(a,now)-itRank(b2,now);if(d){return d;}
       var sa=itDate(a.start),sb=itDate(b2.start);return (sa?sa.getTime():9e15)-(sb?sb.getTime():9e15);});
     if(only&&only.kind==='itfront'){return vis.length?[itOverview(vis,I,now)]:[emptyCorp(_t('IT Duyuruları'),_t('Şu anda yayında IT duyurusu yok.'))];}
     if(I.enabled===false||I._on===false||!vis.length){return [];}
@@ -8696,7 +8698,8 @@ html.pz .itm-t-acgroup .itm-date{color:#054e5a}
   /* güncelleme 8: IS/IT'nin merkezi Hubbert sahneleri (itmerkez.sahneler) BA'nın kendi sahnelerinin ardından; düğme kapalıyken sunucu göndermez */
   /* güncelleme 9: merkezi sahneler IS/IT'nin Hubbert sahne stüdyosundan gelir; tarih aralığı (baslangic / bitis) burada uygulanır */
   function hsTarihte(x,now){var b=x.baslangic?itmDate(x.baslangic):null,e=x.bitis?itmDate(/T/.test(x.bitis)?x.bitis:x.bitis+'T23:59'):null;return (!b||now>=b)&&(!e||now<=e);}
-  function itmSahneler(c){var l=(c&&c.scenes||[]).slice(),I=c&&c.itmerkez,now=new Date();
+  function itmSahneler(c){if(c&&c.settings&&c.settings.hubbertKapali===true){return [];}   /* 31.12.2026: Hubbert duyuruları kapalı */
+    var l=(c&&c.scenes||[]).slice(),I=c&&c.itmerkez,now=new Date();
     if(I&&typeof I==='object'&&(I.ayar||{}).acik!==false&&Array.isArray(I.sahneler)){I.sahneler.forEach(function(x){if(x&&typeof x==='object'&&(x.type==='hero'||x.type==='tiles'||x.type==='flow')&&hsTarihte(x,now)){l.push(x);}});}
     return l;}
   /* güncelleme 9: Hubbert sahnesi (başlık / kutucuklar / akış + asistan animasyonu + Teams sohbet görselleri) tek yerde üretilir —
@@ -8934,7 +8937,7 @@ html.pz .itm-t-acgroup .itm-date{color:#054e5a}
     L.push('NEXA TANI  '+new Date().toLocaleTimeString()+'  |  mod: '+(STATIK?'GitHub (statik)':'sunucu')+'  |  ekran: '+(CUR_SCREEN||'-')+(HEDEFSIZ?' (ekran seçimi yok sayılıyor)':''));
     ch.forEach(function(c){if(!c||typeof c!=='object'){return;}var ad=(c.unit&&c.unit.name)||'Genel',h=0,z=0,k=[];
       function say(x){if(x&&Array.isArray(x.screens)&&x.screens.length){h++;}if(x&&x.zaman){z++;}}
-      var sc=(c.scenes||[]).filter(function(s){return s&&s.enabled!==false;});sc.forEach(say);k.push('sahne '+sc.length);
+      var sc=(c.scenes||[]).filter(function(s){return s&&s.enabled!==false;});sc.forEach(say);k.push('sahne '+sc.length+((c.settings||{}).hubbertKapali===true?' (Hubbert kapalı)':''));if(c.itnews&&c.itnews.elleSira===true){k.push('IT elle sıralı');}
       ['news','posters','albums','events','welcome','guests','linkedin','itnews'].forEach(function(n){var x=c[n];if(x&&Array.isArray(x.items)&&x.items.length){x.items.forEach(say);k.push(n+' '+x.items.length+(x.enabled===false?' (kapalı)':''));}});
       L.push('- '+ad+' (v'+(c.version||0)+'): '+k.join(', ')+(h?'  | ekrana hedefli: '+h:'')+(z?'  | saatli: '+z:''));});
     L.push('ekranda dönen sahneler ('+scenes.length+'): '+scenes.map(function(s){return s._key||'saat';}).join(', '));
